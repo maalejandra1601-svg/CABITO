@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Cabito Fest — Tienda Oficial (Simulación)</title>
+<style>
+  :root{
+    --brand:#00558F;      /* Azul UTADEO */
+    --brand-2:#00A9A4;    /* Verde azulado */
+    --brand-3:#A0CFEB;    /* Azul claro */
+    --bg:#f8fafc;
+    --ink:#0f172a;
+    --muted:#52606a;
+    --card:#ffffff;
+    --glass: rgba(255,255,255,0.6);
+    --radius:12px;
+    --shadow: 0 6px 18px rgba(12,38,63,0.08);
+    --accent:#ffb703;
+    --danger:#b91c1c;
+  }
+  html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#ffffff);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .container{max-width:1200px;margin:18px auto;padding:18px}
+  header{display:flex;align-items:center;gap:18px;padding:14px;border-radius:14px;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#fff;box-shadow:var(--shadow)}
+  header img{width:56px;height:56px;border-radius:8px;background:rgba(255,255,255,0.08);padding:6px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:0;font-size:13px;opacity:.95}
+  .topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px}
+  .controls{display:flex;gap:8px;align-items:center}
+  .search{padding:8px 12px;border-radius:10px;border:1px solid #e6eef4;background:#fff;min-width:220px}
+  .chip{background:var(--card);padding:8px 10px;border-radius:999px;border:1px solid #e9f1f6;font-size:13px}
+  .balance{display:inline-flex;gap:8px;align-items:center}
+  .btn{background:var(--brand);color:#fff;padding:8px 12px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .layout{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:18px}
+  /* Catalog */
+  .catalog{background:var(--card);padding:14px;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .card{background:linear-gradient(180deg,#ffffff,var(--glass));border-radius:12px;padding:12px;border:1px solid #eef6fb;box-shadow:0 6px 16px rgba(15,20,30,0.04);display:flex;flex-direction:column;gap:10px}
+  .art{width:100%;height:140px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--brand-3),#fff);color:var(--brand);font-weight:700}
+  .title{font-size:15px;font-weight:700}
+  .price{font-size:14px;color:var(--brand);font-weight:700}
+  .meta{font-size:12px;color:var(--muted)}
+  .footer-row{display:flex;gap:8px;align-items:center;justify-content:space-between}
+  .kicker{font-size:11px;color:#fff;padding:6px 8px;border-radius:999px;background:var(--brand-2)}
+  /* Cart */
+  aside.card.checkout{position:sticky;top:18px;padding:14px}
+  .cart-list{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow:auto;padding-right:6px}
+  .cart-item{display:flex;gap:8px;align-items:center}
+  .qty{width:36px;padding:6px;border-radius:8px;border:1px solid #e9f1f6;text-align:center}
+  .muted{color:var(--muted);font-size:13px}
+  .small{font-size:13px}
+  .totals{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .pill{background:#f1f9ff;padding:8px;border-radius:10px;border:1px solid #e6f4fb}
+  /* Modal */
+  .modal-overlay{position:fixed;inset:0;background:rgba(4,8,12,0.35);display:none;align-items:center;justify-content:center;z-index:40;padding:18px}
+  .modal{background:#fff;border-radius:12px;padding:16px;max-width:880px;width:100%;box-shadow:0 20px 60px rgba(2,6,23,0.4);display:grid;grid-template-columns:320px 1fr;gap:12px}
+  .badge{display:inline-block;padding:6px 8px;border-radius:8px;background:var(--brand-3);font-weight:700;color:var(--brand)}
+  .cta{display:flex;gap:8px}
+  /* Responsive */
+  @media (max-width:980px){ .layout{grid-template-columns:1fr} .modal{grid-template-columns:1fr} aside.card.checkout{position:relative} }
+  footer{margin-top:22px;font-size:13px;color:var(--muted);text-align:center}
+  /* small helpers */
+  .center{display:flex;align-items:center;justify-content:center}
+  a.link{color:var(--brand);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header aria-label="Cabito Fest tienda">
+      <!-- Logo simple SVG (puedes sustituir por logo de la universidad localmente) -->
+      <img alt="Cabito Fest" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><rect rx='12' width='128' height='128' fill='%2300558F'/><text x='50%' y='54%' font-size='36' fill='white' font-family='Segoe UI,Roboto' text-anchor='middle' dominant-baseline='middle'>CF</text></svg>">
+      <div>
+        <h1>Cabito Fest — Tienda Oficial</h1>
+        <p>Merch, NFTs VIP, prendas digitales, avatares y descuentos exclusivos</p>
+      </div>
+    </header>
+
+    <div class="topbar">
+      <div class="controls">
+        <input id="search" class="search" placeholder="Buscar productos, p.ej. 'avatar'..." aria-label="Buscar productos" />
+        <select id="filter" class="chip" aria-label="Filtrar por categoría">
+          <option value="all">Todas las categorías</option>
+          <option value="nft">NFT VIP</option>
+          <option value="prenda">Prendas digitales</option>
+          <option value="avatar">Avatares</option>
+          <option value="descuento">Descuentos</option>
+        </select>
+        <button class="btn ghost" id="viewGallery" title="Ver galería">Ver galería</button>
+      </div>
+
+      <div class="controls" aria-hidden="false">
+        <div class="balance chip" aria-live="polite">
+          <span class="muted">Saldo UCoin</span>&nbsp;<strong id="balance">100</strong>
+        </div>
+        <button class="btn" id="recharge">Recargar UCoin</button>
+        <button class="btn" id="openCart" aria-haspopup="true" aria-controls="cart">Carrito (<span id="cartCount">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <!-- CATALOGO -->
+      <section class="catalog" aria-label="Catálogo de productos">
+        <div class="filters" aria-hidden="false">
+          <span class="kicker">Cabito Fest</span>
+          <div class="muted" style="margin-left:8px">Edición 2025 — Productos exclusivos</div>
+        </div>
+
+        <div id="catalogGrid" class="grid" role="list"></div>
+      </section>
+
+      <!-- CART / CHECKOUT -->
+      <aside class="card checkout" id="cart" role="region" aria-label="Carrito">
+        <h3>Carrito</h3>
+        <div id="cartList" class="cart-list" aria-live="polite"></div>
+
+        <div class="totals">
+          <div class="pill small">Subtotal UCoin: <strong id="subtotal">0</strong></div>
+          <div class="pill small">Descuentos aplicados: <strong id="discountTotal">0</strong></div>
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+            <div class="muted">Total</div>
+            <div><strong id="total">0</strong> UCoin</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn" id="checkoutBtn">Pagar y recibir NFT</button>
+          <button class="btn ghost" id="clearCart">Vaciar</button>
+        </div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid #f1f6fb">
+        <div class="small muted">Compras simuladas. Los NFTs se generan localmente y pueden descargarse como JSON con su huella SHA-256.</div>
+      </aside>
+    </div>
+
+    <!-- Modal producto -->
+    <div id="modalOverlay" class="modal-overlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div id="modalArt" class="art"></div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <span id="modalBadge" class="badge" style="display:none"></span>
+            <div id="modalKicker" class="muted"></div>
+          </div>
+        </div>
+        <div>
+          <h2 id="modalTitle"></h2>
+          <div class="muted" id="modalDesc"></div>
+          <div style="margin-top:10px">
+            <div class="price" id="modalPrice"></div>
+            <div class="meta" id="modalMeta"></div>
+          </div>
+          <div style="margin-top:14px" class="cta">
+            <input aria-label="cantidad" id="modalQty" class="qty" type="number" min="1" value="1" />
+            <button class="btn" id="addToCartBtn">Agregar al carrito</button>
+            <button class="btn ghost" id="mintNowBtn">Comprar y Mint (público)</button>
+          </div>
+          <div style="margin-top:12px" id="vipContent" class="pill" hidden>
+            <strong>Acceso VIP:</strong> Al comprar este NFT recibirás acceso VIP a <em>zona exclusiva</em> del evento (simulado).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <small>Simulación offline — No hay conexión a blockchain real. Diseñado con paleta Utadeo.</small>
+    </footer>
+  </div>
+
+<script>
+/*
+  Cabito Fest — Tienda simulada
+  - Catálogo local
+  - Carrito + persistencia en localStorage
+  - "Mint" local: genera tokenId, metadata JSON y SHA-256 hash (descargable)
+  - Uso: copiar/pegar en archivo .html y abrir en navegador
+*/
+
+/* ---------- UTILIDADES ---------- */
+// Genera UUIDv4 simple
+function uuidv4(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r = crypto.getRandomValues(new Uint8Array(1))[0]%16 | 0;
+    return (c==='x'? r : (r&0x3|0x8)).toString(16);
+  });
+}
+// SHA256 en hex
+async function sha256Hex(msg){
+  const buf = new TextEncoder().encode(msg);
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+// descarga blob
+function downloadFile(filename, content, mime='application/json'){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+}
+
+/* ---------- Estado local (persistente) ---------- */
+const LSK = 'cabito_store_v1';
+let store = {
+  balance: 100,      // UCoin
+  cart: [],          // [{id, qty}]
+  products: [],      // cargados abajo
+  minted: []         // NFTs generados localmente
+};
+function save(){
+  localStorage.setItem(LSK, JSON.stringify(store));
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(LSK);
+    if(raw) store = JSON.parse(raw);
+  }catch(e){ console.warn(e) }
+}
+
+/* ---------- CATÁLOGO: productos de ejemplo ---------- */
+/* Cada producto: id, title, category, price (UCoin), desc, badge */
+const SAMPLE_PRODUCTS = [
+  {id:'NFT-VIP-001', title:'Pase VIP Cabito Fest (Gold)', category:'nft', price:300, desc:'NFT VIP que otorga acceso exclusivo a la zona detrás del escenario + meet & greet (simulado).', badge:'VIP'},
+  {id:'NFT-VIP-002', title:'Pase VIP Cabito Fest (Silver)', category:'nft', price:180, desc:'Pase VIP Silver: acceso a zona preferencial + contenido digital.', badge:'VIP'},
+  {id:'PRN-AVATAR-001', title:'Prenda Digital: Hoodie "Cabito"', category:'prenda', price:45, desc:'Hoodie digital para tu avatar — incluye textura y sticker animado.'},
+  {id:'PRN-HAT-001', title:'Gorra Digital "UTADEO"', category:'prenda', price:28, desc:'Gorra digital con insignia animada para avatar.'},
+  {id:'AVT-001', title:'Avatar 3D "Mascota Cabito"', category:'avatar', price:90, desc:'Avatar 3D estilizado para usar en galerías y perfil.'},
+  {id:'AVT-002', title:'Avatar Pixel "Cabito Retro"', category:'avatar', price:25, desc:'Versión pixel art para redes.'},
+  {id:'DSC-10-001', title:'Cupón 10% - Cafetería', category:'descuento', price:20, desc:'Descuento 10% en consumos de cafetería (simulado).'},
+  {id:'DSC-50-001', title:'Cupón 50% - Merch Oficial', category:'descuento', price:55, desc:'Descuento 50% en compra de merchandising (simulado).'}
+];
+
+// placeholder arts (simple SVGs encoded)
+function artSVG(id, title){
+  const color = (id.includes('VIP')? '#FFD166': id.includes('PRN')? '#A0CFEB' : '#00A9A4');
+  const text = encodeURIComponent(title.split(' ')[0]);
+  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400'><rect width='100%' height='100%' rx='12' fill='${color}'/><text x='50%' y='52%' font-size='28' font-family='Segoe UI, Roboto' fill='%2300558F' dominant-baseline='middle' text-anchor='middle'>${text}</text></svg>`;
+}
+
+/* ---------- Inicialización ---------- */
+load();
+if(!store.products || !store.products.length) store.products = SAMPLE_PRODUCTS;
+save();
+
+/* ---------- RENDERIZADO ---------- */
+const grid = document.getElementById('catalogGrid');
+const cartList = document.getElementById('cartList');
+const balanceEl = document.getElementById('balance');
+const cartCount = document.getElementById('cartCount');
+const subtotalEl = document.getElementById('subtotal');
+const totalEl = document.getElementById('total');
+const discountTotalEl = document.getElementById('discountTotal');
+
+function formatUCoin(n){ return n + ' UCoin'; }
+
+function renderCatalog(filter='all', query=''){
+  grid.innerHTML = '';
+  const items = store.products.filter(p=>{
+    const okCat = filter==='all' || p.category===filter;
+    const okQ = !query || p.title.toLowerCase().includes(query.toLowerCase()) || (p.desc && p.desc.toLowerCase().includes(query.toLowerCase()));
+    return okCat && okQ;
+  });
+  if(!items.length){
+    grid.innerHTML = '<div class="muted">No hay productos que coincidan.</div>';
+    return;
+  }
+  for(const p of items){
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.role = 'listitem';
+    el.innerHTML = `
+      <div class="art center"><img src="${artSVG(p.id,p.title)}" alt="${p.title}" style="max-width:100%;max-height:100%;border-radius:8px"/></div>
+      <div><div class="title">${p.title}</div><div class="meta">${p.category.toUpperCase()}</div></div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <div>
+          <div class="price">${formatUCoin(p.price)}</div>
+          <div class="muted" style="font-size:12px">${p.desc}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${p.badge? `<div class="kicker">${p.badge}</div>` : ''}
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button class="btn" data-action="view" data-id="${p.id}">Ver</button>
+            <button class="btn ghost" data-action="quick" data-id="${p.id}">Agregar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(el);
+  }
+  // attach handlers
+  grid.querySelectorAll('button[data-action]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      if(action==='view') openModal(id);
+      else if(action==='quick') addToCart(id,1);
+    });
+  });
+}
+
+function renderCart(){
+  cartList.innerHTML = '';
+  const list = store.cart.map(ci => ({...ci, product: store.products.find(p=>p.id===ci.id)}));
+  let subtotal = 0; let discountTotal = 0;
+  if(!list.length){
+    cartList.innerHTML = '<div class="muted">Tu carrito está vacío.</div>';
+  } else {
+    for(const item of list){
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const p = item.product;
+      row.innerHTML = `
+        <div style="width:56px;height:56px;flex:0 0 56px;border-radius:8px;overflow:hidden"><img src="${artSVG(p.id,p.title)}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover"></div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>${p.title}</strong><div class="muted" style="font-size:12px">${p.category}</div></div>
+            <div class="price">${formatUCoin(p.price)}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+            <input class="qty" type="number" min="1" value="${item.qty}" data-id="${item.id}" aria-label="Cantidad ${p.title}">
+            <button class="btn ghost remove" data-id="${item.id}">Eliminar</button>
+          </div>
+        </div>
+      `;
+      cartList.appendChild(row);
+    }
+  }
+  // totals
+  for(const it of list) subtotal += (it.qty * (it.product.price||0));
+  // example rule: if coupon type 'descuento' present, sum discount values (for demo treat precio de descuento como valor del cupón)
+  const discountItems = list.filter(i=> i.product.category === 'descuento');
+  discountTotal = discountItems.reduce((a,b)=> a + (b.qty * (b.product.price || 0)), 0);
+  const total = Math.max(0, subtotal - discountTotal);
+  // update UI
+  subtotalEl.textContent = subtotal;
+  discountTotalEl.textContent = discountTotal;
+  totalEl.textContent = total;
+  cartCount.textContent = list.reduce((a,b)=>a+b.qty,0);
+  balanceEl.textContent = store.balance;
+  // attach events
+  cartList.querySelectorAll('.qty').forEach(input=>{
+    input.addEventListener('change', e=>{
+      const id = e.target.dataset.id; const val = Math.max(1, parseInt(e.target.value||1,10));
+      const ci = store.cart.find(x=>x.id===id); if(ci) ci.qty = val; save(); renderCart();
+    });
+  });
+  cartList.querySelectorAll('.remove').forEach(b=>{
+    b.addEventListener('click', e=>{
+      const id = e.target.dataset.id;
+      store.cart = store.cart.filter(x=>x.id!==id); save(); renderCart();
+    });
+  });
+}
+
+function addToCart(id, qty=1){
+  const existing = store.cart.find(c=>c.id===id);
+  if(existing) existing.qty += qty; else store.cart.push({id, qty});
+  save(); renderCart();
+}
+
+/* ---------- MODAL PRODUCTO ---------- */
+const modalOverlay = document.getElementById('modalOverlay');
+const modalArt = document.getElementById('modalArt');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
+const modalPrice = document.getElementById('modalPrice');
+const modalMeta = document.getElementById('modalMeta');
+const modalQty = document.getElementById('modalQty');
+const addToCartBtn = document.getElementById('addToCartBtn');
+const mintNowBtn = document.getElementById('mintNowBtn');
+const modalBadge = document.getElementById('modalBadge');
+const vipContent = document.getElementById('vipContent');
+
+let currentModalProduct = null;
+
+function openModal(id){
+  const p = store.products.find(x=>x.id===id); if(!p) return;
+  currentModalProduct = p;
+  modalArt.innerHTML = `<img src="${artSVG(p.id,p.title)}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">`;
+  modalTitle.textContent = p.title;
+  modalDesc.textContent = p.desc || '';
+  modalPrice.textContent = formatUCoin(p.price);
+  modalMeta.textContent = `Categoría: ${p.category.toUpperCase()} • SKU: ${p.id}`;
+  modalQty.value = 1;
+  modalBadge.style.display = p.badge ? 'inline-block' : 'none';
+  modalBadge.textContent = p.badge || '';
+  vipContent.hidden = !(p.category==='nft' && /VIP/.test(p.id));
+  modalOverlay.style.display = 'flex';
+  modalOverlay.setAttribute('aria-hidden','false');
+  document.body.style.overflow = 'hidden';
+}
+document.getElementById('modalOverlay').addEventListener('click', (e)=>{
+  if(e.target === modalOverlay) closeModal();
+});
+function closeModal(){
+  modalOverlay.style.display = 'none';
+  modalOverlay.setAttribute('aria-hidden','true');
+  document.body.style.overflow = '';
+}
+
+/* Añadir desde modal */
+addToCartBtn.addEventListener('click', ()=>{
+  if(!currentModalProduct) return;
+  const q = Math.max(1, parseInt(modalQty.value||1,10));
+  addToCart(currentModalProduct.id, q);
+  closeModal();
+});
+/* Comprar + mint inmediato (paga y genera NFT local) */
+mintNowBtn.addEventListener('click', async ()=>{
+  if(!currentModalProduct) return;
+  const q = Math.max(1, parseInt(modalQty.value||1,10));
+  const totalPrice = (currentModalProduct.price || 0) * q;
+  if(store.balance < totalPrice){ alert('Saldo insuficiente. Recarga UCoin.'); return; }
+  // restar
+  store.balance -= totalPrice;
+  // generar NFTs por cada unidad
+  for(let i=0;i<q;i++){
+    await mintLocalNFT(currentModalProduct);
+  }
+  save(); renderCart(); renderCatalog(); alert('Compra y mint completados. Revisa tu wallet (descargas).');
+  closeModal();
+});
+
+/* ---------- MINT local ---------- */
+async function mintLocalNFT(product){
+  // metadata ejemplo
+  const tokenId = 'TKN-' + product.id + '-' + uuidv4().split('-')[0].toUpperCase();
+  const issuedAt = new Date().toISOString();
+  const metadata = {
+    tokenId,
+    title: product.title,
+    category: product.category,
+    price: product.price,
+    description: product.desc,
+    issuedAt,
+    issuer: 'CabitoFest.TiendaSimulada',
+    artwork: artSVG(product.id,product.title)
+  };
+  // hash
+  const jsonStr = JSON.stringify(metadata);
+  const hash = await sha256Hex(jsonStr);
+  const nft = { tokenId, metadata, hash };
+  store.minted.push(nft);
+  // guardar metadata como archivo descargable
+  downloadFile(`${tokenId}_metadata.json`, JSON.stringify({...metadata, hash}, null, 2));
+  // guardar una 'recibo' simple
+  downloadFile(`${tokenId}_receipt.txt`, `TOKEN: ${tokenId}\nHASH: ${hash}\nISSUED: ${issuedAt}\nPRODUCT: ${product.title}`);
+  return nft;
+}
+
+/* ---------- CHECKOUT: pagar los items del carrito y mintear todos los items que sean NFTs ---------- */
+document.getElementById('checkoutBtn').addEventListener('click', async ()=>{
+  const list = store.cart.map(ci => ({...ci, product: store.products.find(p=>p.id===ci.id)}));
+  if(!list.length){ alert('El carrito está vacío'); return; }
+  const subtotal = list.reduce((a,b)=> a + (b.qty * (b.product.price||0)),0);
+  const discount = list.filter(i=>i.product.category==='descuento').reduce((a,b)=> a + (b.qty * (b.product.price||0)), 0);
+  const total = Math.max(0, subtotal - discount);
+  if(store.balance < total){ alert('Saldo insuficiente para pagar el total.'); return; }
+  // confirmar (simple)
+  if(!confirm(`Confirmar pago de ${total} UCoin?`)) return;
+  store.balance -= total;
+  // Por cada ítem, si es categoria 'nft' o 'prenda' o 'avatar' creamos mint local por unidad
+  for(const it of list){
+    if(['nft','prenda','avatar'].includes(it.product.category)){
+      for(let j=0;j<it.qty;j++){
+        await mintLocalNFT(it.product);
+      }
+    }
+  }
+  // limpiar carrito
+  store.cart = [];
+  save(); renderCart();
+  alert('Pago procesado. NFTs y recibos descargados. ¡Gracias por tu compra simulada!');
+});
+
+/* ---------- BOTONES Y BÚSQUEDA ---------- */
+document.getElementById('filter').addEventListener('change', e=> renderCatalog(e.target.value, document.getElementById('search').value));
+document.getElementById('search').addEventListener('input', e=> renderCatalog(document.getElementById('filter').value, e.target.value));
+document.getElementById('openCart').addEventListener('click', ()=> {
+  document.getElementById('cart').scrollIntoView({behavior:'smooth'});
+});
+document.getElementById('recharge').addEventListener('click', ()=> {
+  const v = parseInt(prompt('¿Cuántas UCoin deseas recargar?', '50'),10);
+  if(!v || v<=0) return;
+  store.balance += v; save(); renderCart(); alert('Recarga exitosa');
+});
+document.getElementById('clearCart').addEventListener('click', ()=> {
+  if(!confirm('Vaciar carrito?')) return;
+  store.cart = []; save(); renderCart();
+});
+document.getElementById('viewGallery').addEventListener('click', ()=> {
+  // sencillo: abrir modal con primer NFT
+  const p = store.products[0];
+  openModal(p.id);
+});
+
+/* ---------- LOAD ---------- */
+renderCatalog();
+renderCart();
+
+/* Expone funciones para debugging desde consola (opcional) */
+window._cabito = {
+  store, save, load, renderCatalog, renderCart, mintLocalNFT
+};
+</script>
+</body>
+</html>
